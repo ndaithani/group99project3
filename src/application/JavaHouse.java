@@ -44,7 +44,8 @@ public class JavaHouse
 
 
     /**
-     * Adds the selected menu item to the customer's cart.
+     * Prompts for customizations via the customer window and adds the
+     * customized item to the customer's cart.
      *
      * @param index
      *            the selected menu item index
@@ -71,32 +72,62 @@ public class JavaHouse
             return;
         }
 
-        ArrayList<Integer> preview = new ArrayList<>(customerWindow.cartIndices);
-        preview.add(index);
+        boolean isDrink = "Coffee".equalsIgnoreCase(selectedItem.getCategory())
+            || "Tea".equalsIgnoreCase(selectedItem.getCategory())
+            || "Other".equalsIgnoreCase(selectedItem.getCategory());
+
+        String[] choices = customerWindow.promptCustomization(
+            selectedItem.getName(), isDrink);
+
+        // User cancelled the customization dialog.
+        if (choices == null)
+        {
+            return;
+        }
+
+        String size = choices[0];
+        String milk = choices[1];
+        String notes = choices[2];
+
+        double extraCost = 0.0;
+        if ("Large".equalsIgnoreCase(size))
+        {
+            extraCost += 0.75;
+        }
+        if ("Oat".equalsIgnoreCase(milk) || "Almond".equalsIgnoreCase(milk))
+        {
+            extraCost += 0.50;
+        }
+
+        CustomizedItem customized = new CustomizedItem(
+            selectedItem, size, milk, notes, extraCost);
+
+        ArrayList<CustomizedItem> preview =
+            new ArrayList<>(customerWindow.cartItems);
+        preview.add(customized);
 
         customerWindow.addItemToOrder(
-            index,
-            selectedItem.toString(),
+            customized,
+            customized.toString(),
             calculateCartTotal(preview));
     }
 
 
     /**
-     * Calculates the total price for a list of selected menu indices.
+     * Calculates the total price for a list of customized cart items.
      *
-     * @param indices
-     *            the selected menu indices
+     * @param items
+     *            the customized items in the cart
      * @return the total dollar amount
      */
-    public double calculateCartTotal(ArrayList<Integer> indices)
+    public double calculateCartTotal(ArrayList<CustomizedItem> items)
     {
-        Item[] menu = model.getMenu();
         double total = 0;
-        for (int idx : indices)
+        for (CustomizedItem item : items)
         {
-            if (idx >= 0 && idx < menu.length)
+            if (item != null)
             {
-                total += menu[idx].getPrice();
+                total += item.getTotalPrice();
             }
         }
         return total;
@@ -104,14 +135,14 @@ public class JavaHouse
 
 
     /**
-     * Submits the customer's order after validating the name and selected indices.
+     * Submits the customer's order after validating the name and customized cart.
      *
      * @param name
      *            the customer's name
-     * @param indices
-     *            the selected menu item indices in the customer's cart
+     * @param cartItems
+     *            the customized items in the customer's cart
      */
-    public void handleSubmitOrder(String name, ArrayList<Integer> indices)
+    public void handleSubmitOrder(String name, ArrayList<CustomizedItem> cartItems)
     {
         // Check that a customer name was entered.
         if (name == null || name.trim().isEmpty())
@@ -122,36 +153,15 @@ public class JavaHouse
         }
 
         // Check that the cart contains at least one item.
-        if (indices == null || indices.isEmpty())
+        if (cartItems == null || cartItems.isEmpty())
         {
             customerWindow.showMessage(
                 "Please add at least one item to your order.");
             return;
         }
 
-        Item[] menu = model.getMenu();
-        Item[] submittedItems = new Item[indices.size()];
-
-        // Make sure every index is valid and the corresponding item is in stock.
-        for (int i = 0; i < indices.size(); i++)
-        {
-            int idx = indices.get(i);
-            if (idx < 0 || idx >= menu.length)
-            {
-                customerWindow.showMessage(
-                    "Invalid menu selection.");
-                return;
-            }
-
-            if (!menu[idx].inStock())
-            {
-                customerWindow.showMessage(
-                    menu[idx].getName() + " is out of stock.");
-                return;
-            }
-
-            submittedItems[i] = menu[idx];
-        }
+        CustomizedItem[] submittedItems =
+            cartItems.toArray(new CustomizedItem[0]);
 
         try
         {
@@ -269,7 +279,6 @@ public class JavaHouse
 
         try
         {
-            // The model compares names against lowercase input.
             boolean pickedUp = model.pickUpOrder(
                 id, name.trim().toLowerCase());
 
@@ -329,7 +338,8 @@ public class JavaHouse
 
 
     /**
-     * Formats an order's summary, status, and item names into multi-line text.
+     * Formats an order's summary, status, and customized item descriptions
+     * into multi-line text.
      *
      * @param order
      *            the order to describe
@@ -339,9 +349,9 @@ public class JavaHouse
     {
         StringBuilder sb = new StringBuilder();
         sb.append(order).append("\nStatus: ").append(order.getStatus());
-        for (Item item : order.getItems())
+        for (CustomizedItem item : order.getItems())
         {
-            sb.append("\n- ").append(item.getName());
+            sb.append("\n- ").append(item.getSummary());
         }
         return sb.toString();
     }

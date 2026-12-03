@@ -67,7 +67,7 @@ public class JavaHouseModelTest extends student.TestCase
     public void testSubmitOrder() {
         Exception e = null;
         try {
-            model.submitOrder(null, null);
+            model.submitOrder(null, (Item[]) null);
         } 
         catch (Exception err) {
             e = err;
@@ -76,7 +76,7 @@ public class JavaHouseModelTest extends student.TestCase
 
         e = null;
         try {
-            model.submitOrder("Naomika", null);
+            model.submitOrder("Naomika", (Item[]) null);
         } 
         catch (Exception err) {
             e = err;
@@ -127,6 +127,22 @@ public class JavaHouseModelTest extends student.TestCase
         model.submitOrder("Naomika", items);
         assertEquals(model.getOrderQueue().size(), 1);
         assertEquals(3, model.getOrderQueue().peek().getItems().size());
+    }
+
+    // ----------------------------------------------------------
+    /**
+     * tests submitOrder() with customized items and shared base stock.
+     */
+    public void testSubmitCustomizedOrder() {
+        CustomizedItem[] customItems = {
+            new CustomizedItem(menu[1], "Large", "Oat", "Extra hot", 1.25),
+            new CustomizedItem(menu[1], "Small", "Whole", "", 0.0)
+        };
+        Order submitted = model.submitOrder("Naomika", customItems);
+        assertEquals(98, menu[1].getStock());
+        assertEquals(13.25, submitted.getTotal(), 0.01);
+        assertEquals("Hot Latte (Large, Oat Milk, Extra hot)",
+            submitted.getItems().get(0).getSummary());
     }
     
     // ----------------------------------------------------------

@@ -69,16 +69,16 @@ public class JavaHouseModel {
 
     // ----------------------------------------------------------
     /**
-     * Validates stock, decrements inventory, creates a new order from an
-     * Item array of any length, and adds it to the order queue.
+     * Validates stock, decrements inventory on base menu items, creates a new
+     * customized order, and adds it to the order queue.
      * 
      * @param name
      *            the customer's name
      * @param items
-     *            the array of ordered items
+     *            the array of customized ordered items
      * @return the newly created Order
      */
-    public Order submitOrder(String name, Item[] items) {
+    public Order submitOrder(String name, CustomizedItem[] items) {
         if (name == null || name.trim().isEmpty() || items == null
             || items.length == 0) {
             throw new IllegalArgumentException("Please complete your order!");
@@ -86,36 +86,63 @@ public class JavaHouseModel {
 
         // Validate every item and check stock against requested quantities
         for (int i = 0; i < items.length; i++) {
-            Item current = items[i];
-            if (current == null) {
+            if (items[i] == null) {
                 throw new IllegalArgumentException(
                     "Order cannot contain null items.");
             }
-            if (!current.inStock()) {
+            Item currentBase = items[i].getBaseItem();
+            if (!currentBase.inStock()) {
                 throw new IllegalStateException(
-                    current.getName() + " is out of stock!");
+                    currentBase.getName() + " is out of stock!");
             }
             int requested = 0;
             for (int j = 0; j < items.length; j++) {
-                if (items[j] == current) {
+                if (items[j] != null && items[j].getBaseItem() == currentBase) {
                     requested++;
                 }
             }
-            if (requested > current.getStock()) {
+            if (requested > currentBase.getStock()) {
                 throw new IllegalStateException(
-                    current.getName() + " is out of stock!");
+                    currentBase.getName() + " is out of stock!");
             }
         }
 
-        // Decrement stock for each ordered item
+        // Decrement stock for each ordered base item
         for (int i = 0; i < items.length; i++) {
-            items[i].decrementStock();
+            items[i].getBaseItem().decrementStock();
         }
 
         Order newOrder = new Order(name.trim(), lastID, items);
         queue.enqueue(newOrder);
         lastID++;
         return newOrder;
+    }
+
+
+    // ----------------------------------------------------------
+    /**
+     * Overload accepting uncustomized Item[] arrays for backwards compatibility.
+     * 
+     * @param name
+     *            the customer's name
+     * @param items
+     *            the array of ordered base items
+     * @return the newly created Order
+     */
+    public Order submitOrder(String name, Item[] items) {
+        if (name == null || name.trim().isEmpty() || items == null
+            || items.length == 0) {
+            throw new IllegalArgumentException("Please complete your order!");
+        }
+        CustomizedItem[] customized = new CustomizedItem[items.length];
+        for (int i = 0; i < items.length; i++) {
+            if (items[i] == null) {
+                throw new IllegalArgumentException(
+                    "Order cannot contain null items.");
+            }
+            customized[i] = new CustomizedItem(items[i]);
+        }
+        return submitOrder(name, customized);
     }
 
 
@@ -181,8 +208,7 @@ public class JavaHouseModel {
 
     // ----------------------------------------------------------
     /**
-     * Runs a standalone console test mode using dynamically resized Item
-     * arrays.
+     * Runs a standalone console test mode with item customization support.
      * 
      * @param args
      *            command-line arguments
@@ -233,7 +259,7 @@ public class JavaHouseModel {
                     case "2":
                         System.out.print("Enter customer name: ");
                         String custName = scanner.nextLine();
-                        Item[] cart = new Item[4];
+                        CustomizedItem[] cart = new CustomizedItem[4];
                         int itemCount = 0;
 
                         while (true) {
@@ -248,13 +274,33 @@ public class JavaHouseModel {
                                 if (idx < 0 || idx >= menu.length) {
                                     System.out.println("Invalid menu index.");
                                 } else {
+                                    String size = "Standard";
+                                    String milk = "None";
+                                    double extra = 0.0;
+                                    if (menu[idx].getCategory().contains("Drink")) {
+                                        System.out.print("Size (Small/Medium/Large): ");
+                                        size = scanner.nextLine().trim();
+                                        if (size.equalsIgnoreCase("Large")) {
+                                            extra += 0.75;
+                                        }
+                                        System.out.print("Milk (Whole/Oat/Almond/None): ");
+                                        milk = scanner.nextLine().trim();
+                                        if (milk.equalsIgnoreCase("Oat")
+                                            || milk.equalsIgnoreCase("Almond")) {
+                                            extra += 0.50;
+                                        }
+                                    }
+                                    System.out.print("Special notes (or Enter for none): ");
+                                    String notes = scanner.nextLine();
+
                                     if (itemCount == cart.length) {
                                         cart = Arrays.copyOf(
                                             cart, cart.length * 2);
                                     }
-                                    cart[itemCount++] = menu[idx];
+                                    cart[itemCount++] = new CustomizedItem(
+                                        menu[idx], size, milk, notes, extra);
                                     System.out.println(
-                                        "Added: " + menu[idx].getName());
+                                        "Added: " + cart[itemCount - 1]);
                                 }
                             } catch (NumberFormatException e) {
                                 System.out.println(
@@ -262,7 +308,8 @@ public class JavaHouseModel {
                             }
                         }
 
-                        Item[] finalCart = Arrays.copyOf(cart, itemCount);
+                        CustomizedItem[] finalCart = Arrays.copyOf(
+                            cart, itemCount);
                         Order created = model.submitOrder(custName, finalCart);
                         System.out.println("Order submitted! " + created);
                         break;

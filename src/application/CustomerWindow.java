@@ -13,7 +13,7 @@ public class CustomerWindow extends JFrame
 {
     JavaHouse controller;
 
-    final ArrayList<Integer> cartIndices = new ArrayList<>();
+    final ArrayList<CustomizedItem> cartItems = new ArrayList<>();
     final DefaultListModel<String> menuModel = new DefaultListModel<>();
     final DefaultListModel<String> cartModel = new DefaultListModel<>();
     final DefaultListModel<String> pickupModel = new DefaultListModel<>();
@@ -90,9 +90,62 @@ public class CustomerWindow extends JFrame
         add(bottom, BorderLayout.SOUTH);
     }
 
-    void addItemToOrder(int menuIndex, String itemLabel, double newTotal)
+    /**
+     * Prompts the customer for item customization options.
+     *
+     * @param itemName
+     *            name of the selected menu item
+     * @param isDrink
+     *            true if size and milk options should be shown
+     * @return {size, milk, notes}, or null if the customer cancels
+     */
+    public String[] promptCustomization(String itemName, boolean isDrink)
     {
-        cartIndices.add(menuIndex);
+        JPanel panel = new JPanel(new GridLayout(0, 2, 6, 6));
+        JComboBox<String> sizeBox = new JComboBox<>(
+            new String[] { "Small", "Medium", "Large (+$0.75)" });
+        sizeBox.setSelectedIndex(1);
+
+        JComboBox<String> milkBox = new JComboBox<>(
+            new String[] { "Whole", "Skim", "Oat (+$0.50)", "Almond (+$0.50)", "None" });
+
+        JTextField notesField = new JTextField(12);
+
+        if (isDrink)
+        {
+            panel.add(new JLabel("Size:"));
+            panel.add(sizeBox);
+            panel.add(new JLabel("Milk:"));
+            panel.add(milkBox);
+        }
+        panel.add(new JLabel("Special Notes:"));
+        panel.add(notesField);
+
+        int result = JOptionPane.showConfirmDialog(
+            this,
+            panel,
+            "Customize " + itemName,
+            JOptionPane.OK_CANCEL_OPTION,
+            JOptionPane.PLAIN_MESSAGE);
+
+        if (result != JOptionPane.OK_OPTION)
+        {
+            return null;
+        }
+
+        String selectedSize = isDrink
+            ? ((String) sizeBox.getSelectedItem()).split(" ")[0]
+            : "Standard";
+        String selectedMilk = isDrink
+            ? ((String) milkBox.getSelectedItem()).split(" ")[0]
+            : "None";
+
+        return new String[] { selectedSize, selectedMilk, notesField.getText() };
+    }
+
+    void addItemToOrder(CustomizedItem item, String itemLabel, double newTotal)
+    {
+        cartItems.add(item);
         cartModel.addElement(itemLabel);
         totalLabel.setText(String.format("Total: $%.2f", newTotal));
     }
@@ -102,21 +155,21 @@ public class CustomerWindow extends JFrame
         int index = cartDisplay.getSelectedIndex();
         if (index >= 0)
         {
-            cartIndices.remove(index);
+            cartItems.remove(index);
             cartModel.remove(index);
             totalLabel.setText(
-                String.format("Total: $%.2f", controller.calculateCartTotal(cartIndices)));
+                String.format("Total: $%.2f", controller.calculateCartTotal(cartItems)));
         }
     }
 
     void submitOrder()
     {
-        if (cartIndices.isEmpty())
+        if (cartItems.isEmpty())
         {
             return;
         }
         String name = nameField.getText().trim();
-        controller.handleSubmitOrder(name.isEmpty() ? null : name, cartIndices);
+        controller.handleSubmitOrder(name.isEmpty() ? null : name, cartItems);
     }
 
     void pickUpOrder()
@@ -130,7 +183,7 @@ public class CustomerWindow extends JFrame
 
     void clearOrder()
     {
-        cartIndices.clear();
+        cartItems.clear();
         cartModel.clear();
         nameField.setText("");
         totalLabel.setText("Total: $0.00");

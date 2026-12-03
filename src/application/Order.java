@@ -6,7 +6,7 @@ import java.util.Arrays;
 // -------------------------------------------------------------------------
 /**
  *  Represents a customer order in the JavaHouse application, tracking the
- *  customer name, order ID, ordered items, and preparation status.
+ *  customer name, order ID, customized items, and preparation status.
  * 
  *  @author Naomika
  *  @version Nov 13, 2026
@@ -32,22 +32,23 @@ public class Order {
 
     private String name;
     private int id;
-    private Item[] items;
-    private ArrayList<Item> draftItems;
+    private CustomizedItem[] items;
+    private ArrayList<CustomizedItem> draftItems;
     private String status;
 
     // ----------------------------------------------------------
     /**
-     * Creates a new Order object with an explicit ID and an array of items.
+     * Creates a new Order object with an explicit ID and an array of
+     * customized items.
      * 
      * @param name
      *            the name of the customer placing the order
      * @param id
      *            the unique identifier assigned to this order
      * @param items
-     *            the array of items included in this order
+     *            the array of customized items included in this order
      */
-    public Order(String name, int id, Item[] items) {
+    public Order(String name, int id, CustomizedItem[] items) {
         if (name == null || name.trim().isEmpty() || items == null) {
             throw new IllegalArgumentException(
                 "Order name and items cannot be null.");
@@ -55,7 +56,35 @@ public class Order {
         this.name = name;
         this.id = id;
         this.items = Arrays.copyOf(items, items.length);
-        this.draftItems = new ArrayList<Item>(Arrays.asList(this.items));
+        this.draftItems = new ArrayList<CustomizedItem>(Arrays.asList(this.items));
+        this.status = NOT_READY;
+    }
+
+
+    // ----------------------------------------------------------
+    /**
+     * Creates a new Order object with an explicit ID and an array of base
+     * items (wrapped with default customizations).
+     * 
+     * @param name
+     *            the name of the customer placing the order
+     * @param id
+     *            the unique identifier assigned to this order
+     * @param baseItems
+     *            the array of base items included in this order
+     */
+    public Order(String name, int id, Item[] baseItems) {
+        if (name == null || name.trim().isEmpty() || baseItems == null) {
+            throw new IllegalArgumentException(
+                "Order name and items cannot be null.");
+        }
+        this.name = name;
+        this.id = id;
+        this.items = new CustomizedItem[baseItems.length];
+        for (int i = 0; i < baseItems.length; i++) {
+            this.items[i] = new CustomizedItem(baseItems[i]);
+        }
+        this.draftItems = new ArrayList<CustomizedItem>(Arrays.asList(this.items));
         this.status = NOT_READY;
     }
 
@@ -67,9 +96,9 @@ public class Order {
      * @param name
      *            the name of the customer placing the order
      * @param items
-     *            the list of items included in this order
+     *            the list of customized items included in this order
      */
-    public Order(String name, ArrayList<Item> items) {
+    public Order(String name, ArrayList<CustomizedItem> items) {
         if (name == null || items == null) {
             throw new IllegalArgumentException(
                 "Order name and items cannot be null.");
@@ -77,7 +106,7 @@ public class Order {
         this.name = name;
         this.id = autoID++;
         this.draftItems = items;
-        this.items = items.toArray(new Item[0]);
+        this.items = items.toArray(new CustomizedItem[0]);
         this.status = NOT_READY;
     }
 
@@ -106,24 +135,40 @@ public class Order {
 
     // ----------------------------------------------------------
     /**
-     * Gets the items in this order as a modifiable list for the customer
-     * window and display iteration.
+     * Gets the customized items in this order as a list.
      * 
-     * @return the ArrayList of items in this order
+     * @return the ArrayList of customized items in this order
      */
-    public ArrayList<Item> getItems() {
+    public ArrayList<CustomizedItem> getItems() {
         return draftItems;
     }
 
 
     // ----------------------------------------------------------
     /**
-     * Gets a defensive copy of the items in this order as an array.
+     * Gets a defensive copy of the customized items in this order as an array.
      * 
-     * @return an array containing the ordered items
+     * @return an array containing the ordered customized items
      */
-    public Item[] getItemsArray() {
+    public CustomizedItem[] getItemsArray() {
         return Arrays.copyOf(items, items.length);
+    }
+
+
+    // ----------------------------------------------------------
+    /**
+     * Calculates the total cost of all customized items in this order.
+     * 
+     * @return the total order cost
+     */
+    public double getTotal() {
+        double total = 0.0;
+        for (CustomizedItem item : items) {
+            if (item != null) {
+                total += item.getTotalPrice();
+            }
+        }
+        return total;
     }
 
 

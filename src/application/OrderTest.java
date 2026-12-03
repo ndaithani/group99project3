@@ -5,7 +5,7 @@ import student.TestCase;
 
 // -------------------------------------------------------------------------
 /**
- *  Tests the LinkedQueue class' methods
+ *  Tests the Order class' methods
  * 
  *  @author Naomika
  *  @version Nov 12, 2026
@@ -13,12 +13,18 @@ import student.TestCase;
 public class OrderTest extends TestCase
 {
     private Order order; 
-    private ArrayList<Item> items;
+    private ArrayList<CustomizedItem> items;
     
     public void setUp() {
-        items = new ArrayList<Item>();
-        items.add(new Item("Iced Latte", "Cold Drink", 6.00, 100));
-        items.add(new Item("Croissant", "Snack", 5.00, 75));
+        items = new ArrayList<CustomizedItem>();
+        items.add(new CustomizedItem(
+            new Item("Iced Latte", "Cold Drink", 6.00, 100),
+            "Large",
+            "Oat",
+            "Extra ice",
+            1.25));
+        items.add(new CustomizedItem(
+            new Item("Croissant", "Snack", 5.00, 75)));
         order = new Order("Naomika", items);
     }
     
@@ -51,10 +57,20 @@ public class OrderTest extends TestCase
      * tests getItemsArray().
      */
     public void testGetItemsArray() {
-        Item[] itemsArray = new Item[2];
-        itemsArray[0] = new Item("Iced Latte", "Cold Drink", 6.00, 100);
-        itemsArray[1] = new Item("Croissant", "Snack", 5.00, 75);
+        CustomizedItem[] itemsArray = new CustomizedItem[2];
+        itemsArray[0] = new CustomizedItem(
+            new Item("Iced Latte", "Cold Drink", 6.00, 100));
+        itemsArray[1] = new CustomizedItem(
+            new Item("Croissant", "Snack", 5.00, 75));
         assertEquals(itemsArray.length, order.getItemsArray().length);
+    }
+    
+    // ----------------------------------------------------------
+    /**
+     * tests getTotal().
+     */
+    public void testGetTotal() {
+        assertEquals(12.25, order.getTotal(), 0.01);
     }
     
     // ----------------------------------------------------------
@@ -97,6 +113,7 @@ public class OrderTest extends TestCase
      * tests toString().
      */
     public void testToString() {
-        assertEquals(order.toString(), "Order #6 - Naomika [NOT READY]");
+        assertEquals("Order #" + order.getID() + " - Naomika [NOT READY]",
+            order.toString());
     }    
 }

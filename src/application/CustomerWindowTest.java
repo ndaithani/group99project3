@@ -16,6 +16,8 @@ public class CustomerWindowTest
     // ~ Fields ................................................................
 
     private CustomerWindow window;
+    private CustomizedItem latte;
+    private CustomizedItem muffin;
 
     // ~ Public Methods ........................................................
 
@@ -24,16 +26,25 @@ public class CustomerWindowTest
      */
     public void setUp()
     {
+        latte = new CustomizedItem(
+            new Item("Latte", "Coffee", 4.50, 20),
+            "Large",
+            "Oat",
+            "",
+            1.25);
+        muffin = new CustomizedItem(
+            new Item("Muffin", "Snack", 3.25, 15));
+
         window = new CustomerWindow(
             new String[] { "Latte ($4.50)", "Muffin ($3.25)" });
         window.setController(new JavaHouse() {
             @Override
-            public double calculateCartTotal(ArrayList<Integer> indices)
+            public double calculateCartTotal(ArrayList<CustomizedItem> items)
             {
                 double total = 0;
-                for (int idx : indices)
+                for (CustomizedItem item : items)
                 {
-                    total += (idx == 0) ? 4.50 : 3.25;
+                    total += item.getTotalPrice();
                 }
                 return total;
             }
@@ -47,10 +58,10 @@ public class CustomerWindowTest
      */
     public void testAddItemToOrder()
     {
-        window.addItemToOrder(0, "Latte ($4.50)", 4.50);
-        window.addItemToOrder(1, "Muffin ($3.25)", 7.75);
+        window.addItemToOrder(latte, latte.toString(), 5.75);
+        window.addItemToOrder(muffin, muffin.toString(), 9.00);
         assertEquals(2, window.cartModel.size());
-        assertEquals("Total: $7.75", window.totalLabel.getText());
+        assertEquals("Total: $9.00", window.totalLabel.getText());
     }
 
 
@@ -60,11 +71,11 @@ public class CustomerWindowTest
      */
     public void testRemoveItemFromOrder()
     {
-        window.addItemToOrder(0, "Latte ($4.50)", 4.50);
+        window.addItemToOrder(latte, latte.toString(), 5.75);
         window.cartDisplay.setSelectedIndex(0);
         window.removeItemFromOrder();
         assertEquals(0, window.cartModel.size());
-        assertTrue(window.cartIndices.isEmpty());
+        assertTrue(window.cartItems.isEmpty());
         assertEquals("Total: $0.00", window.totalLabel.getText());
     }
 
@@ -75,7 +86,7 @@ public class CustomerWindowTest
      */
     public void testRemoveWithNoSelection()
     {
-        window.addItemToOrder(0, "Latte ($4.50)", 4.50);
+        window.addItemToOrder(latte, latte.toString(), 5.75);
         window.removeItemFromOrder();
         assertEquals(1, window.cartModel.size());
     }
@@ -87,10 +98,11 @@ public class CustomerWindowTest
      */
     public void testClearOrder()
     {
-        window.addItemToOrder(0, "Latte ($4.50)", 4.50);
+        window.addItemToOrder(latte, latte.toString(), 5.75);
         window.nameField.setText("Ann");
         window.clearOrder();
         assertEquals(0, window.cartModel.size());
+        assertTrue(window.cartItems.isEmpty());
         assertEquals("", window.nameField.getText());
         assertEquals("Total: $0.00", window.totalLabel.getText());
     }
