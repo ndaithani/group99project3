@@ -1,3 +1,10 @@
+# How to Compile & Run
+1. Ensure you have the Java Development Kit (JDK 8 or higher) installed.
+2. Clone the repository using git clone https://github.com or download and extract the ZIP folder.
+3. Open your preferred Java IDE and import the folder as an existing Java project.
+4. Find the main/controller class file (JavaHouse.java), right-click it, and select Run As > Java Application.
+
+
 # Reflection
 **How did your design absorb the change?**
 The change made was the addition of two basic GUI's (`BaristaWindow.java` and `CustomerWindow.java`) that act as views. Because these changes were views, they only touched the controller (`JavaHouse.java`), which in turn interacted with the model classes. This change opposed the originally planned change, which was to implement customization, which would have affected the `Item.java` and `Order.java` classes.
@@ -49,4 +56,7 @@ The lifecycle of an order in the app across both views: the customer makes an or
 | `BaristaWindow.java` | Leo Quezada-Rocha | Created with GenAI and reviewed by Leo  |
 | `BaristaWindowTest.java` | Leo Quezada-Rocha | Wrote JUnit tests for updates on the order and pickup status|
 | `JavaHouse.java` | Daana Doddabendigere | Wrote class, constructor, and methods and used GenAI to draft the order, queue, and pickup methods and debug compile errors |
+|  `CustomizedItem.java` | Naomika Aithani | Wrote class and edited CustomizedItem to wrap items that the user customized. |
 | `README.md` | Naomika Aithani | Drafted Reflection, Next Steps, and Attribution |
+
+GenAI was not used since D4.
