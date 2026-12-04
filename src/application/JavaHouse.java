@@ -4,9 +4,9 @@ import java.util.ArrayList;
 import javax.swing.SwingUtilities;
 
 /**
- * Controls communication between the JavaHouse model and its windows.
- * Handles customer and barista actions, validates input, and refreshes
- * the windows when the model changes.
+ * Controls communication between the JavaHouse model and its windows. Handles
+ * customer and barista actions, validates input, and refreshes the windows when
+ * the model changes.
  *
  * @author Daana Doddabendigere
  * @version Nov 12, 2026
@@ -17,7 +17,6 @@ public class JavaHouse
     private JavaHouseModel model;
     private CustomerWindow customerWindow;
     private BaristaWindow baristaWindow;
-
 
     /**
      * Creates the model and both application windows.
@@ -57,8 +56,7 @@ public class JavaHouse
         // Make sure the selected index is valid.
         if (index < 0 || index >= menu.length)
         {
-            customerWindow.showMessage(
-                "Please select an item from the menu.");
+            customerWindow.showMessage("Please select an item from the menu.");
             return;
         }
 
@@ -67,8 +65,8 @@ public class JavaHouse
         // Make sure the item is in stock.
         if (!selectedItem.inStock())
         {
-            customerWindow.showMessage(
-                selectedItem.getName() + " is out of stock.");
+            customerWindow
+                .showMessage(selectedItem.getName() + " is out of stock.");
             return;
         }
 
@@ -76,8 +74,8 @@ public class JavaHouse
             || "Tea".equalsIgnoreCase(selectedItem.getCategory())
             || "Other".equalsIgnoreCase(selectedItem.getCategory());
 
-        String[] choices = customerWindow.promptCustomization(
-            selectedItem.getName(), isDrink);
+        String[] choices =
+            customerWindow.promptCustomization(selectedItem.getName(), isDrink);
 
         // User cancelled the customization dialog.
         if (choices == null)
@@ -99,8 +97,8 @@ public class JavaHouse
             extraCost += 0.50;
         }
 
-        CustomizedItem customized = new CustomizedItem(
-            selectedItem, size, milk, notes, extraCost);
+        CustomizedItem customized =
+            new CustomizedItem(selectedItem, size, milk, notes, extraCost);
 
         ArrayList<CustomizedItem> preview =
             new ArrayList<>(customerWindow.cartItems);
@@ -135,28 +133,30 @@ public class JavaHouse
 
 
     /**
-     * Submits the customer's order after validating the name and customized cart.
+     * Submits the customer's order after validating the name and customized
+     * cart.
      *
      * @param name
      *            the customer's name
      * @param cartItems
      *            the customized items in the customer's cart
      */
-    public void handleSubmitOrder(String name, ArrayList<CustomizedItem> cartItems)
+    public
+        void
+        handleSubmitOrder(String name, ArrayList<CustomizedItem> cartItems)
     {
         // Check that a customer name was entered.
         if (name == null || name.trim().isEmpty())
         {
-            customerWindow.showMessage(
-                "Please enter your name.");
+            customerWindow.showMessage("Please enter your name.");
             return;
         }
 
         // Check that the cart contains at least one item.
         if (cartItems == null || cartItems.isEmpty())
         {
-            customerWindow.showMessage(
-                "Please add at least one item to your order.");
+            customerWindow
+                .showMessage("Please add at least one item to your order.");
             return;
         }
 
@@ -172,8 +172,8 @@ public class JavaHouse
 
             refreshAll();
 
-            customerWindow.showMessage(
-                "Your order has been submitted successfully!");
+            customerWindow
+                .showMessage("Your order has been submitted successfully!");
         }
         catch (IllegalArgumentException e)
         {
@@ -195,8 +195,7 @@ public class JavaHouse
     {
         if (model.getOrderQueue().isEmpty())
         {
-            baristaWindow.showMessage(
-                "There are no orders waiting.");
+            baristaWindow.showMessage("There are no orders waiting.");
             return;
         }
 
@@ -207,8 +206,7 @@ public class JavaHouse
         }
         catch (IllegalStateException e)
         {
-            baristaWindow.showMessage(
-                "There are no orders waiting.");
+            baristaWindow.showMessage("There are no orders waiting.");
         }
     }
 
@@ -220,8 +218,7 @@ public class JavaHouse
     {
         if (model.getOrderQueue().isEmpty())
         {
-            baristaWindow.showMessage(
-                "There is no order to complete.");
+            baristaWindow.showMessage("There is no order to complete.");
             return;
         }
 
@@ -230,13 +227,11 @@ public class JavaHouse
             model.completeOrder();
             refreshAll();
 
-            baristaWindow.showMessage(
-                "Order marked as complete.");
+            baristaWindow.showMessage("Order marked as complete.");
         }
         catch (IllegalStateException e)
         {
-            baristaWindow.showMessage(
-                "There is no order to complete.");
+            baristaWindow.showMessage("There is no order to complete.");
         }
     }
 
@@ -279,31 +274,30 @@ public class JavaHouse
 
         try
         {
-            boolean pickedUp = model.pickUpOrder(
-                id, name.trim().toLowerCase());
+            boolean pickedUp = model.pickUpOrder(id, name.trim().toLowerCase());
 
             if (!pickedUp)
             {
-                customerWindow.showMessage(
-                    "No order was found with that ID and name.");
+                customerWindow
+                    .showMessage("No order was found with that ID and name.");
                 return;
             }
 
             refreshAll();
 
-            customerWindow.showMessage(
-                "Your order has been picked up. Enjoy!");
+            customerWindow.showMessage("Your order has been picked up. Enjoy!");
         }
         catch (IllegalArgumentException e)
         {
-            customerWindow.showMessage(
-                "No order was found with that ID and name.");
+            customerWindow
+                .showMessage("No order was found with that ID and name.");
         }
     }
 
 
     /**
-     * Refreshes both windows using plain strings/primitives derived from the model.
+     * Refreshes both windows using plain strings/primitives derived from the
+     * model.
      */
     public void refreshAll()
     {
@@ -338,8 +332,8 @@ public class JavaHouse
 
 
     /**
-     * Formats an order's summary, status, and customized item descriptions
-     * into multi-line text.
+     * Formats an order's summary, status, and customized item descriptions into
+     * multi-line text.
      *
      * @param order
      *            the order to describe
@@ -364,14 +358,16 @@ public class JavaHouse
      */
     private Item[] buildMenu()
     {
-        return new Item[] {
-            new Item("Latte", "Coffee", 4.50, 20),
-            new Item("Cappuccino", "Coffee", 4.25, 20),
-            new Item("Americano", "Coffee", 3.50, 20),
-            new Item("Iced Coffee", "Coffee", 3.75, 20),
-            new Item("Hot Chocolate", "Other", 3.25, 15),
-            new Item("Chai Latte", "Tea", 4.00, 15)
-        };
+        return new Item[] { new Item("Hot Coffee", "Hot Drink", 4.00, 100),
+            new Item("Hot Latte", "Hot Drink", 6.00, 100),
+            new Item("Hot Chocolate", "Hot Drink", 3.00, 100),
+            new Item("Iced Coffee", "Cold Drink", 4.00, 100),
+            new Item("Iced Latte", "Cold Drink", 6.00, 100),
+            new Item("Blended Coffee", "Cold Drink", 5.50, 100),
+            new Item("Croissant", "Snack", 5.00, 75),
+            new Item("Chocolate Croissant", "Snack", 5.00, 50),
+            new Item("Donut", "Snack", 5.00, 75),
+            new Item("Donut Hole (12)", "Snack", 7.00, 40) };
     }
 
 
