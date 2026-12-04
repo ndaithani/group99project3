@@ -145,10 +145,18 @@ public class JavaHouse
         void
         handleSubmitOrder(String name, ArrayList<CustomizedItem> cartItems)
     {
+
         // Check that a customer name was entered.
         if (name == null || name.trim().isEmpty())
         {
             customerWindow.showMessage("Please enter your name.");
+            return;
+        }
+
+        // Check that the name contains only letters.
+        if (!name.trim().matches("[A-Za-z]+"))
+        {
+            customerWindow.showMessage("Your name can only contain letters.");
             return;
         }
 
